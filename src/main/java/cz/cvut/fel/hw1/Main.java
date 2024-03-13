@@ -1,3 +1,5 @@
+package cz.cvut.fel.hw1;
+
 public class Main
 {
     public static void main(String[] args)
