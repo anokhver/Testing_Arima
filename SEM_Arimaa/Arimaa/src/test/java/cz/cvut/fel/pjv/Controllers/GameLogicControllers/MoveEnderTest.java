@@ -5,28 +5,50 @@ import cz.cvut.fel.pjv.Controllers.PlayerControllers.BasePlayer;
 import cz.cvut.fel.pjv.Controllers.PlayerControllers.Player;
 import cz.cvut.fel.pjv.Models.*;
 import cz.cvut.fel.pjv.utils.IImageHandler;
-import cz.cvut.fel.pjv.utils.MockImageHandler;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class MoveEnderTest {
+
+    @Mock
+    private IImageHandler imageHandler;
+
+    @Mock
+    private ISubscriber sub;
+
+    private IMessageBroker broker;
+    private IPublisher moveEnderPublisher;
+    private BoardModel board;
+    private MoveHandler moveHandler;
+    private Player player1;
+    private BasePlayer player2;
+    private MoveEnder moveEnder;
+
+    @BeforeEach
+    void setUp()
+    {
+        MockitoAnnotations.initMocks(this);
+        when(imageHandler.getImage(any(PieceType.class))).thenReturn(null);
+        broker = new MessageBroker();
+        broker.addSubscriber(MessageType.EndGame, sub);
+        moveEnderPublisher = new ConcretePublisher(broker);
+        board = new BoardModel(null);
+        moveHandler = new MoveHandler(board, null);
+        player1 = new Player(Color.Gold, moveHandler, null, null);
+        player2 = new Player(Color.Silver, moveHandler, null, null);
+        moveEnder = new MoveEnder(board, player1, player2, player1, moveHandler, moveEnderPublisher);
+    }
 
     @Test
     void rabbitsDoNotExist()
     {
-        IMessageBroker broker = new MessageBroker();
-        IPublisher moveEnderPublisher = new ConcretePublisher(broker);
-        final String[] message = {""};
-        ISubscriber sub = (type, data) -> message[0] = (String)data;
-        broker.addSubscriber(MessageType.EndGame, sub);
-        BoardModel board = new BoardModel(null);
-        MoveHandler moveHandler = new MoveHandler(board, null);
-        Player player1 = new Player(Color.Gold, moveHandler, null, null);
-        BasePlayer player2 = new Player(Color.Silver, moveHandler, null, null);
-        MoveEnder moveEnder = new MoveEnder(board, player1, player2, player1, moveHandler,moveEnderPublisher);
-        IImageHandler imageHandler = new MockImageHandler();
         Piece p1 = new Piece(PieceType.ELEPHANT_G, 20,null,imageHandler);
         Piece p2 = new Piece(PieceType.CAT_G, 21,null,imageHandler);
         Piece p3 = new Piece(PieceType.RABBIT_G, 41,null,imageHandler);
@@ -38,23 +60,12 @@ class MoveEnderTest {
         MoveInfo mi = new MoveInfo(board.getField(41),board.getField(42),null);
         player1.move(mi);
         moveEnder.receiveMessage(MessageType.EndMove, 3);
-        assertTrue(message[0].contains("Silver"));
+        verify(sub).receiveMessage(MessageType.EndGame, "Winner is Silver player\n");
     }
 
     @Test
     void rabbitsExist()
     {
-        IMessageBroker broker = new MessageBroker();
-        IPublisher moveEnderPublisher = new ConcretePublisher(broker);
-        final boolean[] endGame = new boolean[1];
-        ISubscriber sub = (type, data) -> endGame[0] = true;
-        broker.addSubscriber(MessageType.EndGame, sub);
-        BoardModel board = new BoardModel(null);
-        MoveHandler moveHandler = new MoveHandler(board, null);
-        Player player1 = new Player(Color.Gold, moveHandler, null, null);
-        BasePlayer player2 = new Player(Color.Silver, moveHandler, null, null);
-        MoveEnder moveEnder = new MoveEnder(board, player1, player2, player1, moveHandler,moveEnderPublisher);
-        IImageHandler imageHandler = new MockImageHandler();
         Piece p1 = new Piece(PieceType.RABBIT_G, 20,null,imageHandler);
         Piece p2 = new Piece(PieceType.CAT_G, 21,null,imageHandler);
         Piece p3 = new Piece(PieceType.RABBIT_S, 36,null,imageHandler);
@@ -64,23 +75,12 @@ class MoveEnderTest {
         MoveInfo mi = new MoveInfo(board.getField(21),board.getField(29),null);
         player1.move(mi);
         moveEnder.receiveMessage(MessageType.EndMove, 3);
-        assertFalse(endGame[0]);
+        verify(sub, never()).receiveMessage(any(), any());
     }
 
     @Test
     void noPossibleMoves()
     {
-        IMessageBroker broker = new MessageBroker();
-        IPublisher moveEnderPublisher = new ConcretePublisher(broker);
-        final String[] message = {""};
-        ISubscriber sub = (type, data) -> message[0] = (String)data;
-        broker.addSubscriber(MessageType.EndGame, sub);
-        BoardModel board = new BoardModel(null);
-        MoveHandler moveHandler = new MoveHandler(board, null);
-        Player player1 = new Player(Color.Gold, moveHandler, null, null);
-        Player player2 = new Player(Color.Silver, moveHandler, null, null);
-        MoveEnder moveEnder = new MoveEnder(board, player1, player2, player1, moveHandler,moveEnderPublisher);
-        IImageHandler imageHandler = new MockImageHandler();
         Piece p1 = new Piece(PieceType.RABBIT_S, 27,null,imageHandler);
         Piece p2 = new Piece(PieceType.RABBIT_G, 25,null,imageHandler);
         Piece p3 = new Piece(PieceType.RABBIT_G, 35,null,imageHandler);
@@ -91,25 +91,13 @@ class MoveEnderTest {
         board.setPiece(p4);
         MoveInfo mi = new MoveInfo(board.getField(25),board.getField(26),null);
         player1.move(mi);
-
         moveEnder.receiveMessage(MessageType.EndMove, 0);
-        assertTrue(message[0].contains("Gold"));
+        verify(sub).receiveMessage(MessageType.EndGame, "Winner is Gold player\n");
     }
 
     @Test
     void rabbitOnTheLastRow()
     {
-        IMessageBroker broker = new MessageBroker();
-        IPublisher moveEnderPublisher = new ConcretePublisher(broker);
-        final String[] message = {""};
-        ISubscriber sub = (type, data) -> message[0] = (String)data;
-        broker.addSubscriber(MessageType.EndGame, sub);
-        BoardModel board = new BoardModel(null);
-        MoveHandler moveHandler = new MoveHandler(board, null);
-        Player player1 = new Player(Color.Gold, moveHandler, null, null);
-        BasePlayer player2 = new Player(Color.Silver, moveHandler, null, null);
-        MoveEnder moveEnder = new MoveEnder(board, player1, player2, player1, moveHandler,moveEnderPublisher);
-        IImageHandler imageHandler = new MockImageHandler();
         Piece p1 = new Piece(PieceType.RABBIT_G, 9,null,imageHandler);
         Piece p2 = new Piece(PieceType.CAT_G, 21,null,imageHandler);
         Piece p3 = new Piece(PieceType.RABBIT_S, 36,null,imageHandler);
@@ -119,6 +107,6 @@ class MoveEnderTest {
         MoveInfo mi = new MoveInfo(board.getField(9),board.getField(1),null);
         player1.move(mi);
         moveEnder.receiveMessage(MessageType.EndMove, 3);
-        assertTrue(message[0].contains("Gold"));
+        verify(sub).receiveMessage(MessageType.EndGame, "Winner is Gold player\n");
     }
 }
