@@ -23,6 +23,7 @@ public class ReplayManager implements ISubscriber
     private final IPublisher publisher;
     private MoveHandler moveHandler;
     private IImageHandler imageHandler;
+
     public ReplayManager(IPublisher publisher, IImageHandler imageHandler)
     {
         this.publisher = publisher;
@@ -55,8 +56,10 @@ public class ReplayManager implements ISubscriber
                     {
                         Integer startFieldIndex= moveInfo.startFieldIndex();
                         Integer endFieldsIndex= moveInfo.endFieldIndex();
-                        if (startFieldIndex==null || endFieldsIndex==null)
+                        if (startFieldIndex==null || endFieldsIndex==null) {
+                            publisher.publish(MessageType.DisableNextMoveButtonRecord, false);
                             return;
+                        }
                         BoardField startField = board.getField(startFieldIndex);
                         BoardField endField = board.getField(endFieldsIndex);
                         moveHandler.movePiece(startField, endField);
@@ -70,6 +73,7 @@ public class ReplayManager implements ISubscriber
 
 
             }
+            case DisableNextMoveButtonRecord -> frame.setNextMoveButtonDisable((Boolean) data);
             case ReturnToRecords -> frame.dispose();
         }
     }

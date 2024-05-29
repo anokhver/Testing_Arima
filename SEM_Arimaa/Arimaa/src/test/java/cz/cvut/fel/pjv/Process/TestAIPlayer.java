@@ -1,17 +1,15 @@
 package cz.cvut.fel.pjv.Process;
 
 import cz.cvut.fel.pjv.Controllers.GameLogicControllers.IMoveHandler;
-import cz.cvut.fel.pjv.Controllers.MessageControllers.MessageType;
 import cz.cvut.fel.pjv.Controllers.PlayerControllers.BasePlayer;
 import cz.cvut.fel.pjv.Models.BoardField;
 import cz.cvut.fel.pjv.Models.BoardModel;
 import cz.cvut.fel.pjv.Models.Color;
-
-import java.util.*;
-import java.util.Timer;
-
-import cz.cvut.fel.pjv.Controllers.MessageControllers.IPublisher;
 import cz.cvut.fel.pjv.Models.MoveInfo;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 /**
  * AIPlayer with random moves. It gets all legal moves, including the ones, which require pulling and pushing.
@@ -30,21 +28,29 @@ public class TestAIPlayer extends BasePlayer
     }
     public MoveInfo getOneAvailableMove() {
         List<MoveInfo> possibleMoves = new ArrayList<>();
-        for (var field : board.getData()) {
-            if (field.hasPiece() && field.getPiece().getColor().equals(this.color)) {
+        movesLeft = MAX_MOVES;
+
+        for (var field : board.getData())
+        {
+
+            if (field.hasPiece()&&field.getPiece().getColor().equals(this.color))
+            {
                 List<BoardField> startAdjacentFields = board.getAdjacentFields(field);
                 for (var startAdjField : startAdjacentFields) {
-                    if (!field.equals(startAdjField)) { // Add this condition
-                        MoveInfo simpleMove = new MoveInfo(field, startAdjField, null);
-                        if (moveHandler.isLegalMove(simpleMove, movesLeft, color))
-                            possibleMoves.add(simpleMove);
+                    MoveInfo simpleMove = new MoveInfo(field, startAdjField, null);
+                    if (moveHandler.isLegalMove(simpleMove, movesLeft, color))
+                    {
+                        possibleMoves.add(simpleMove);
                     }
-                    for (var forceMoveField : startAdjacentFields) {
+
+                    for (var forceMoveField : startAdjacentFields)
+                    {
                         MoveInfo pullMove = new MoveInfo(field, startAdjField, forceMoveField);
-                        if (moveHandler.isLegalMove(pullMove, movesLeft, color) && !possibleMoves.contains(pullMove))
+                        if (moveHandler.isLegalMove(pullMove, movesLeft, color)&& !possibleMoves.contains(pullMove))
                             possibleMoves.add(pullMove);
                     }
-                    for (var forceMoveField : board.getAdjacentFields(startAdjField)) {
+                    for (var forceMoveField : board.getAdjacentFields(startAdjField))
+                    {
                         MoveInfo pushMove = new MoveInfo(field, startAdjField, forceMoveField);
                         if (moveHandler.isLegalMove(pushMove, movesLeft, color) && !possibleMoves.contains(pushMove))
                             possibleMoves.add(pushMove);
@@ -52,15 +58,16 @@ public class TestAIPlayer extends BasePlayer
                 }
             }
         }
-        if (!possibleMoves.isEmpty()) {
-            Random random = new Random();
-            return possibleMoves.get(random.nextInt(possibleMoves.size()));
+        int size = possibleMoves.size();
+        if (size==0)
+        {
+            return null;
         }
+        Random random = new Random();
+        MoveInfo chosenMove = possibleMoves.get(random.nextInt(size));
 
-        return null;
+        movesLeft--;
+        return chosenMove;
     }
 
-    public BoardModel getBoard() {
-        return board;
-    }
 }

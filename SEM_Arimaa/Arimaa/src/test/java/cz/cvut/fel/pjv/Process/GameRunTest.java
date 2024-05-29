@@ -25,70 +25,102 @@ import org.assertj.swing.timing.Pause;
 import org.javatuples.Pair;
 import org.junit.Test;
 
+import javax.swing.*;
 import java.awt.*;
-import java.lang.reflect.InvocationTargetException;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class GameRunTest extends AssertJSwingJUnitTestCase
 {
     private FrameFixture currentFrame;
     MenuManager menuManager;
     TestAIPlayer aiPlayer;
+    Boolean showCase = false;
 
     @Override
     protected void onSetUp()
     {
-        // SwingUtilities.invokeLater(() -> {
         IMessageBroker broker = new MessageBroker();
         IPublisher publisher = new ConcretePublisher(broker);
         IImageHandler imageHandler = new ImageHandler();
         menuManager = new MenuManager(broker, publisher, imageHandler);
         menuManager.LaunchArimaa();
-        // });
+
     }
 
     @Test
-    //@ValueSource(ints = {1})
     public void testGameProcess()
     {
+        int moveNum = 1;
         //Refresh screen
         screenRefresh();
 
-        //Chose play with AI
-        JButtonFixture aiPlayButton = getButtonByName("Play with AI");
-        aiPlayButton.click();
-
-        //Refresh screen
+        clickButtonByName("Play with AI");
         screenRefresh();
-
-        //Start game
-        JButtonFixture startButton = getButtonByName("Start game");
-        startButton.click();
+        clickButtonByName("Start game");
 
         //Create pseudo player
         createPseudoPlayer();
 
         //Play game
         boolean quit = false;
-        for (int i = 0; i < 4 && !quit; i++) {
+        for (int i = 0; i < moveNum && !quit; i++) {
             while (!isButtonEnabled("End move")) {
                 Pause.pause(500);
 
             }
 
-            //robot().waitForIdle();
             quit = simulateMove();
 
             if(!quit) {
-                JButtonFixture endMove = getButtonByName("End move");
-                endMove.click();
+                clickButtonByName("End move");
             }
         }
 
-        Pause.pause(5000);
+        if(showCase) Pause.pause(500);
 
-        //Exit game
-        JButtonFixture exitButton = getButtonByName("Return to menu");
-        exitButton.click();
+        clickButtonByName("Return to menu");
+    }
+
+    @Test
+    public void testRandomReplayWatching()
+    {
+        screenRefresh();
+
+        clickButtonByName("Game records");
+
+        screenRefresh();
+        Collection<JButton> records = robot().finder().findAll(currentFrame.target(), matcher);
+        records.stream().filter(button -> !button.getText().contains("Return to menu")).collect(Collectors.toList());
+
+        Optional<JButton> randomReplayButtonOptional = records.stream().findAny();
+
+        if(randomReplayButtonOptional.isPresent())
+        {
+            JButton randomReplayButton = randomReplayButtonOptional.get();
+            JButtonFixture randomReplayButtonFixture = new JButtonFixture(robot(), randomReplayButton);
+
+            randomReplayButtonFixture.click();
+
+            screenRefresh();
+
+            while(isButtonEnabled("Next move"))
+            {
+                if(showCase) Pause.pause(500);
+                robot().waitForIdle();
+                clickButtonByName("Next move");
+            }
+        }
+        else
+        {
+            System.out.println("No replays found");
+        }
+
+        clickButtonByName("Return to menu");
+
+        screenRefresh();
+        if(showCase) Pause.pause(500);
     }
 
 
@@ -117,10 +149,11 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         //simulate human interaction
         robot().moveMouse(currentFrame.target(), new Point(coorFrom.getValue0(), coorFrom.getValue1()));
         robot().pressMouse(MouseButton.LEFT_BUTTON);
-        Pause.pause(500);
+        if(showCase) Pause.pause(500);
         robot().moveMouse(currentFrame.target(), new Point(coorTo.getValue0(), coorTo.getValue1()));
         robot().releaseMouseButtons();
-        Pause.pause(500);
+        if(showCase) Pause.pause(500);
+
 
         return false;
     }
@@ -139,7 +172,7 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         BoardModel board = menuManager.getGameCreator().getBoardModel();
         Color playerColor = menuManager.getGameCreator().getPlayerColor();
 
-        aiPlayer = new TestAIPlayer(playerColor, board, new MoveHandler(board, null));
+        aiPlayer = new TestAIPlayer(playerColor, board, new MoveHandler(board,null ));
     }
 
     //Refresh screen
@@ -178,7 +211,18 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         return endMoveButton.target().isEnabled();
     }
 
+    private void clickButtonByName(String name)
+    {
+        JButtonFixture button = getButtonByName(name);
+        button.click();
+    }
 
+    GenericTypeMatcher<JButton> matcher = new GenericTypeMatcher<>(JButton.class) {
+        @Override
+        protected boolean isMatching(JButton button) {
+            return true;
+        }
+    };
 
 
 }
