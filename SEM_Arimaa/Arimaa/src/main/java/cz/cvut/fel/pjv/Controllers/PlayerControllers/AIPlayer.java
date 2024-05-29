@@ -12,6 +12,8 @@ import java.util.Timer;
 import cz.cvut.fel.pjv.Controllers.MessageControllers.IPublisher;
 import cz.cvut.fel.pjv.Models.MoveInfo;
 
+import javax.swing.*;
+
 /**
  * AIPlayer with random moves. It gets all legal moves, including the ones, which require pulling and pushing.
  * Then it chooses one at random. AIPlayer uses a Timer to make a pause between moves. During the pause it disables
@@ -37,6 +39,7 @@ public class AIPlayer extends BasePlayer implements IPublisher
     public void move()
     {
 
+        //DEATH
         task = new TimerTask() {
             @Override
             public void run()
@@ -97,15 +100,17 @@ public class AIPlayer extends BasePlayer implements IPublisher
     @Override
     public void publish(MessageType type, Object data)
     {
-        if (publisher!=null)
-            publisher.publish(type,data);
+        //added to ensure that we do not get EDI error
+        if (publisher != null) {
+            SwingUtilities.invokeLater(() -> publisher.publish(type, data));
+        }
     }
 
     @Override
     public void startMove()
     {
         super.startMove();
-        publish(MessageType.disableEndMoveButton, true);
+        SwingUtilities.invokeLater(() -> publish(MessageType.disableEndMoveButton, true));
         move();
     }
 }

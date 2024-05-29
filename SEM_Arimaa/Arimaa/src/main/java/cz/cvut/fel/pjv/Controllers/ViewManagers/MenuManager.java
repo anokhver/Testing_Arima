@@ -83,4 +83,9 @@ public class MenuManager implements ISubscriber
 
         broker.addSubscriber(MessageType.ReturnToMenu, this);
     }
+
+    public GameCreator getGameCreator()
+    {
+        return gameCreator;
+    }
 }

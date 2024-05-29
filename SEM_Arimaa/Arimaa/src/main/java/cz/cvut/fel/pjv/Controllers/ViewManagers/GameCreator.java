@@ -44,6 +44,9 @@ public class GameCreator implements ISubscriber
     private MoveEnder moveEnder;
     private GameRecorder gameRecorder;
     private IImageHandler imageHandler;
+
+    private Color playerColor;
+
     public GameCreator(IMessageBroker broker, IPublisher publisher, IImageHandler imageHandler, StartGameInfo startGameInfo)
     {
         this.imageHandler = imageHandler;
@@ -102,6 +105,7 @@ public class GameCreator implements ISubscriber
         timerGold = new ArimaaTimer(baseTime, timeAddition, Color.Gold,publisher);
         timerSilver = new ArimaaTimer(baseTime, timeAddition, Color.Silver,publisher);
     }
+
     private void createPlayers(boolean againstAI)
     {
         MoveHandler moveHandler = new MoveHandler(board, publisher);
@@ -113,11 +117,15 @@ public class GameCreator implements ISubscriber
             {
                 player1=new Player(Color.Gold, moveHandler, publisher, timerGold);
                 player2 = new AIPlayer(Color.Silver, board, AImoveHandler, publisher, AITimer);
+
+                playerColor=Color.Gold;
             }
             else
             {
                 player1 = new AIPlayer(Color.Gold, board, AImoveHandler,publisher, AITimer);
                 player2 = new Player(Color.Silver, moveHandler, publisher, timerSilver);
+
+                playerColor=Color.Silver;
             }
         }
         else
@@ -145,6 +153,7 @@ public class GameCreator implements ISubscriber
         mouseActionHandler = new MouseActionHandler(board, moveEnder);
         broker.addSubscriber(MessageType.PieceMoved, mouseActionHandler);
         currentPlayer.startMove();
+
     }
 
     private void setView()
@@ -191,4 +200,14 @@ public class GameCreator implements ISubscriber
         }
 
     }
+
+    public BoardModel getBoardModel() {
+        return board;
+    }
+
+    public Color getPlayerColor() {
+        return playerColor;
+    }
+
+
 }

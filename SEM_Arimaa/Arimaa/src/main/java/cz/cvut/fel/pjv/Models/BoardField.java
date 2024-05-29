@@ -68,4 +68,6 @@ public class BoardField implements IPublisher
 
 
     public int getIndex() { return index;}
+
+
 }
