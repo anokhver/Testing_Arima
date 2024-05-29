@@ -48,7 +48,7 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
 
     @Test
     //@ValueSource(ints = {1})
-    public void testGameProcess() throws InterruptedException, InvocationTargetException
+    public void testGameProcess()
     {
         //Refresh screen
         screenRefresh();
@@ -153,7 +153,7 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
     //set current frame in the test class to ensure correct location of swing components
     private void findFrameByName(String name)
     {
-        currentFrame = WindowFinder.findFrame(new GenericTypeMatcher<Frame>(Frame.class)
+        currentFrame = WindowFinder.findFrame(new GenericTypeMatcher<>(Frame.class)
         {
             @Override
             protected boolean isMatching(@Nonnull Frame frame)
@@ -174,7 +174,7 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
     //Checks if button is enabled
     private boolean isButtonEnabled(String name)
     {
-        JButtonFixture endMoveButton = getButtonByName("End move");
+        JButtonFixture endMoveButton = getButtonByName(name);
         return endMoveButton.target().isEnabled();
     }
 
