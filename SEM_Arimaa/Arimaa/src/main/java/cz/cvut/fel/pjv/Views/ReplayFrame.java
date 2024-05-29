@@ -14,6 +14,7 @@ import java.awt.*;
 public class ReplayFrame extends JFrame
 {
     private JPanel boardPanel;
+    private JButton nextMoveButton;
 
     public ReplayFrame(BoardModel board, IPublisher publisher)
     {
@@ -60,7 +61,7 @@ public class ReplayFrame extends JFrame
         buttonPanelConstraints.weightx = 0.0;
         buttonPanelConstraints.weighty = 0.0;
 
-        JButton nextMoveButton = new JButton("Next move");
+        nextMoveButton = new JButton("Next move");
         nextMoveButton.addActionListener(new NextMoveButtonListener(publisher));
         buttonsPanel.add(nextMoveButton);
         JButton backToMenu = new JButton("Return to menu");
@@ -74,5 +75,11 @@ public class ReplayFrame extends JFrame
     {
         boardPanel.repaint();
     }
+
+    public void setNextMoveButtonDisable(boolean value)
+    {
+        nextMoveButton.setEnabled(value);
+    }
+
 
 }

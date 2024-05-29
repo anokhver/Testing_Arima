@@ -56,6 +56,7 @@ public class RecordingsMenuManager implements ISubscriber
                         replayManager.playRecord(filename);
                         broker.addSubscriber(MessageType.NextMoveOfRecord, replayManager);
                         broker.addSubscriber(MessageType.ReturnToRecords, replayManager);
+                        broker.addSubscriber(MessageType.DisableNextMoveButtonRecord, replayManager);
                     }
                 });
             }
@@ -68,6 +69,7 @@ public class RecordingsMenuManager implements ISubscriber
     {
         File folder = new File(Constants.REPLAYS_PATH);
         File[] replays = folder.listFiles();
+
         if (replays==null)
             return null;
         List<Long> replayDatesInMillis = new ArrayList<>();

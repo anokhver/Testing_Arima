@@ -36,6 +36,7 @@ public enum MessageType
 
     ReturnToRecords,
     disableEndMoveButton,
-    DisableStartButton
+    DisableStartButton,
 
+    DisableNextMoveButtonRecord
 }
