@@ -8,9 +8,9 @@ public class Constants
 {
     public static final int BOARD_SIZE=8;
     public static final int BOARD_SQUARE=64;
-    public static final String imagesDirPath = "SEM_Arimaa/Arimaa/Images/";
+    public static final String imagesDirPath = "Images/";
     public static int SQUARE_SIZE=80;
-    public static String REPLAYS_PATH = "SEM_Arimaa/Arimaa/Replays/";
+    public static String REPLAYS_PATH = "Replays/";
 
     public static String nameNotificationBox = "notificationBox";
     public static String nameInfoPanel = "infoPanel";
