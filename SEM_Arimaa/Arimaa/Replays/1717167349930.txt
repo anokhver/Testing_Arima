@@ -1,0 +1,4 @@
+1g Ra2 Rb2 Dc2 Hd2 Re2 Ef2 Cg2 Rh2 Ra1 Rb1 Dc1 Rd1 Re1 Cf1 Mg1 Hh1
+1s ca8 hb8 dc8 ed8 re8 rf8 cg8 rh8 ra7 mb7 rc7 hd7 re7 df7 rg7 rh7
+2g Dc2n Dc3x
+2s hd7s
