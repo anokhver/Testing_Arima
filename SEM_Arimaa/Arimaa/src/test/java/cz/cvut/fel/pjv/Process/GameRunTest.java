@@ -61,6 +61,9 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
     }
 
 
+    /***
+     * Test the AI game process
+     */
     @Test
     public void testGameProcessAI()
     {
@@ -102,12 +105,13 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         clickButtonByName("Return to menu");
     }
 
-  //  @ParameterizedTest
-    //@ValueSource(ints = {1, 2, 3, 4, 5}) // Add more values if needed
+    /***
+     * Test the two player game process
+     */
     @Test
-    public void testGameProcessTwoPlayers(int moveNum)
+    public void testGameProcessTwoPlayers()
     {
-        //int moveNum = 1;
+        int moveNum = 1;
         //Refresh screen
         screenRefresh();
 
@@ -146,6 +150,9 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         clickButtonByName("Return to menu");
     }
 
+    /***
+     * Test the game records watching
+     */
     @Test
     public void testRandomReplayWatching()
     {
@@ -191,6 +198,10 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
     }
 
 
+    /***
+     * Test
+     * proper handling of the time limit
+     */
     @Test
     public void testTimeLimit()
     {
@@ -214,7 +225,7 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
 
         Pause.pause(myTurnCondition);
 
-        Pause.pause(time*1000 + 1000);
+        Pause.pause(time*1000);
 
 
         screenRefresh();
