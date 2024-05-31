@@ -20,9 +20,12 @@ public class TestAIPlayer extends BasePlayer
 {
     private final BoardModel board;
     private final IMoveHandler moveHandler;
+    private Color colorSwitch;
+
     public TestAIPlayer(Color color, BoardModel board, IMoveHandler moveHandler)
     {
         super(color);
+        this.colorSwitch = color;
         this.board = board;
         this.moveHandler = moveHandler;
     }
@@ -33,12 +36,12 @@ public class TestAIPlayer extends BasePlayer
         for (var field : board.getData())
         {
 
-            if (field.hasPiece()&&field.getPiece().getColor().equals(this.color))
+            if (field.hasPiece()&&field.getPiece().getColor().equals(this.colorSwitch))
             {
                 List<BoardField> startAdjacentFields = board.getAdjacentFields(field);
                 for (var startAdjField : startAdjacentFields) {
                     MoveInfo simpleMove = new MoveInfo(field, startAdjField, null);
-                    if (moveHandler.isLegalMove(simpleMove, movesLeft, color))
+                    if (moveHandler.isLegalMove(simpleMove, movesLeft, colorSwitch))
                     {
                         possibleMoves.add(simpleMove);
                     }
@@ -46,13 +49,13 @@ public class TestAIPlayer extends BasePlayer
                     for (var forceMoveField : startAdjacentFields)
                     {
                         MoveInfo pullMove = new MoveInfo(field, startAdjField, forceMoveField);
-                        if (moveHandler.isLegalMove(pullMove, movesLeft, color)&& !possibleMoves.contains(pullMove))
+                        if (moveHandler.isLegalMove(pullMove, movesLeft, colorSwitch)&& !possibleMoves.contains(pullMove))
                             possibleMoves.add(pullMove);
                     }
                     for (var forceMoveField : board.getAdjacentFields(startAdjField))
                     {
                         MoveInfo pushMove = new MoveInfo(field, startAdjField, forceMoveField);
-                        if (moveHandler.isLegalMove(pushMove, movesLeft, color) && !possibleMoves.contains(pushMove))
+                        if (moveHandler.isLegalMove(pushMove, movesLeft, colorSwitch) && !possibleMoves.contains(pushMove))
                             possibleMoves.add(pushMove);
                     }
                 }
@@ -68,6 +71,19 @@ public class TestAIPlayer extends BasePlayer
 
         movesLeft--;
         return chosenMove;
+    }
+
+    //used to switch the color during two player game
+    public void setColorSwitch()
+    {
+        if(colorSwitch  == Color.Gold)
+        {
+            colorSwitch = Color.Silver;
+        }
+        else
+        {
+            colorSwitch = Color.Gold;
+        }
     }
 
 }

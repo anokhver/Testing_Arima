@@ -21,22 +21,34 @@ import org.assertj.swing.finder.WindowFinder;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.fixture.JButtonFixture;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
+import org.assertj.swing.timing.Condition;
 import org.assertj.swing.timing.Pause;
 import org.javatuples.Pair;
 import org.junit.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.File;
 import java.util.Collection;
+import java.util.Date;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GameRunTest extends AssertJSwingJUnitTestCase
 {
     private FrameFixture currentFrame;
     MenuManager menuManager;
     TestAIPlayer aiPlayer;
-    Boolean showCase = false;
+    Boolean showCase = true;
+
+    Condition myTurnCondition= new Condition("Wait for 'End move' button to be enabled") {
+    public boolean test() {
+        return isButtonEnabled("End move");
+    };};
 
     @Override
     protected void onSetUp()
@@ -46,11 +58,11 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         IImageHandler imageHandler = new ImageHandler();
         menuManager = new MenuManager(broker, publisher, imageHandler);
         menuManager.LaunchArimaa();
-
     }
 
+
     @Test
-    public void testGameProcess()
+    public void testGameProcessAI()
     {
         int moveNum = 1;
         //Refresh screen
@@ -58,7 +70,15 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
 
         clickButtonByName("Play with AI");
         screenRefresh();
+
+        assertTrue(menuManager.getGameCreator().isAgainstAI());
+
+        assertTrue(isButtonEnabled("Start game"));
+        assertTrue(isButtonEnabled("Return to menu"));
+        assertTrue(isButtonEnabled("End move"));
+
         clickButtonByName("Start game");
+        assertFalse(isButtonEnabled("Start game"));
 
         //Create pseudo player
         createPseudoPlayer();
@@ -66,16 +86,59 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         //Play game
         boolean quit = false;
         for (int i = 0; i < moveNum && !quit; i++) {
-            while (!isButtonEnabled("End move")) {
-                Pause.pause(500);
-
-            }
+            Pause.pause(myTurnCondition);
 
             quit = simulateMove();
 
             if(!quit) {
                 clickButtonByName("End move");
             }
+
+            assertFalse(isButtonEnabled("End move"));
+        }
+
+        if(showCase) Pause.pause(500);
+
+        clickButtonByName("Return to menu");
+    }
+
+  //  @ParameterizedTest
+    //@ValueSource(ints = {1, 2, 3, 4, 5}) // Add more values if needed
+    @Test
+    public void testGameProcessTwoPlayers(int moveNum)
+    {
+        //int moveNum = 1;
+        //Refresh screen
+        screenRefresh();
+
+        clickButtonByName("Play together");
+        screenRefresh();
+
+        assertFalse(menuManager.getGameCreator().isAgainstAI());
+
+        assertTrue(isButtonEnabled("Start game"));
+        assertTrue(isButtonEnabled("Return to menu"));
+        assertTrue(isButtonEnabled("End move"));
+
+        clickButtonByName("Start game");
+        assertFalse(isButtonEnabled("Start game"));
+
+        //Create pseudo player
+        createPseudoPlayer();
+        aiPlayer.setColorSwitch();
+
+        //Play game
+        boolean quit = false;
+        for (int i = 0; i < moveNum*2 && !quit; i++) {
+            quit = simulateMove();
+
+            if(!quit) {
+                clickButtonByName("End move");
+            }
+
+            //assert that we switched turns
+            assertFalse(simulateMove());
+            aiPlayer.setColorSwitch();
         }
 
         if(showCase) Pause.pause(500);
@@ -91,7 +154,9 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         clickButtonByName("Game records");
 
         screenRefresh();
+
         Collection<JButton> records = robot().finder().findAll(currentFrame.target(), matcher);
+        //assertAll(records.stream().map(button -> () -> assertTrue(isButtonEnabled(button.getText()))));
         records.stream().filter(button -> !button.getText().contains("Return to menu")).collect(Collectors.toList());
 
         Optional<JButton> randomReplayButtonOptional = records.stream().findAny();
@@ -100,8 +165,10 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         {
             JButton randomReplayButton = randomReplayButtonOptional.get();
             JButtonFixture randomReplayButtonFixture = new JButtonFixture(robot(), randomReplayButton);
-
             randomReplayButtonFixture.click();
+
+            //assert if correct file was opened
+            assertEquals( getNameByDate(randomReplayButton.getText()),menuManager.getFileNameIfPlayingRecording());
 
             screenRefresh();
 
@@ -123,6 +190,83 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         if(showCase) Pause.pause(500);
     }
 
+
+    @Test
+    public void testTimeLimit()
+    {
+        int time = 3;
+        //Refresh screen
+        screenRefresh();
+
+        currentFrame.textBox(Constants.nameTimerBaseText).enterText(String.valueOf(time));
+
+        screenRefresh();
+        clickButtonByName("Play with AI");
+        screenRefresh();
+
+        assertTrue(menuManager.getGameCreator().isAgainstAI());
+        assertTrue(isButtonEnabled("Start game"));
+        assertTrue(isButtonEnabled("Return to menu"));
+        assertTrue(isButtonEnabled("End move"));
+
+        clickButtonByName("Start game");
+        assertFalse(isButtonEnabled("Start game"));
+
+        Pause.pause(myTurnCondition);
+
+        Pause.pause(time*1000 + 1000);
+
+
+        screenRefresh();
+        assertFalse(isButtonEnabled("End move"));
+        JTextArea notifBox = findComponentByName(Constants.nameNotificationBox, JTextArea.class);
+        String notifBoxText = notifBox.getText();
+
+        assertTrue(notifBoxText.contains("Winner is Gold player") ||
+                    notifBoxText.contains("Winner is Silver player"),
+                    "The expected winner announcement is not present");
+
+        if(showCase) Pause.pause(500);
+
+        clickButtonByName("Return to menu");
+    }
+
+
+    //get name of replay by its date of creation
+    private String getNameByDate(String date)
+    {
+        File folder = new File(Constants.REPLAYS_PATH);
+        File[] replays = folder.listFiles();
+        String filename = null;
+
+        if (replays==null)
+            return null;
+
+        for (var replay : replays)
+        {
+            String curFile = replay.getName();
+            String filenameWithoutExtension = curFile.split("\\.")[0];
+            long time=0;
+            try
+            {
+                time = Long.parseLong(filenameWithoutExtension);
+            }
+            catch (NumberFormatException e)
+            {
+                continue;
+            }
+            Date currentDate = new Date(time);
+
+           if(date.equals(currentDate.toString()))
+           {
+               filename = curFile;
+               break;
+           }
+
+        }
+
+        return filename;
+    }
 
     /***
      * Simulate human like move by AI player
@@ -224,5 +368,13 @@ public class GameRunTest extends AssertJSwingJUnitTestCase
         }
     };
 
+    private <T extends JComponent> T findComponentByName(String name, Class<T> componentClass) {
+        return componentClass.cast(robot().finder().find(new GenericTypeMatcher<>(componentClass) {
+            @Override
+            protected boolean isMatching(T component) {
+                return name.equals(component.getName());
+            }
+        }));
+    }
 
 }

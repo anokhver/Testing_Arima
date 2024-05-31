@@ -12,6 +12,12 @@ public class Constants
     public static int SQUARE_SIZE=80;
     public static String REPLAYS_PATH = "SEM_Arimaa/Arimaa/Replays/";
 
+    public static String nameNotificationBox = "notificationBox";
+    public static String nameInfoPanel = "infoPanel";
+
+    public static String nameTimerBaseText = "timerBaseText";
+    public static String nameTimeAdditionalText = "timeAdditionalText";
+
     public static final Set<Integer> TRAP_INDEXES = new HashSet<>(Arrays.asList(18, 21, 42, 45));
     private Constants() {}
 }

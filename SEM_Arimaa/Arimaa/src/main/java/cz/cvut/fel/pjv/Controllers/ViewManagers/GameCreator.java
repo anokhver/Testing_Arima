@@ -44,7 +44,7 @@ public class GameCreator implements ISubscriber
     private MoveEnder moveEnder;
     private GameRecorder gameRecorder;
     private IImageHandler imageHandler;
-
+    private boolean againstAI;
     private Color playerColor;
 
     public GameCreator(IMessageBroker broker, IPublisher publisher, IImageHandler imageHandler, StartGameInfo startGameInfo)
@@ -62,7 +62,7 @@ public class GameCreator implements ISubscriber
     {
         int baseTime= startGameInfo.baseTime();
         int timeAddition= startGameInfo.timeAddition();
-        boolean againstAI=startGameInfo.againstAI();
+        againstAI=startGameInfo.againstAI();
         board = new BoardModel(publisher);
         createTimers(baseTime, timeAddition);
         createPlayers(againstAI);
@@ -209,5 +209,8 @@ public class GameCreator implements ISubscriber
         return playerColor;
     }
 
+    public boolean isAgainstAI() {
+        return againstAI;
+    }
 
 }

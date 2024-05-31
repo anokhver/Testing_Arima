@@ -4,6 +4,7 @@ import cz.cvut.fel.pjv.Controllers.InputControllers.ButtonControllers.ButtonActi
 import cz.cvut.fel.pjv.Controllers.InputControllers.ButtonControllers.GameRecordsButtonListener;
 import cz.cvut.fel.pjv.Controllers.MessageControllers.IPublisher;
 import cz.cvut.fel.pjv.Controllers.InputControllers.ButtonControllers.StartGameButtonListener;
+import cz.cvut.fel.pjv.utils.Constants;
 
 import javax.swing.*;
 import java.awt.*;
@@ -51,9 +52,12 @@ public class Menu
         gameRecordsButton = new JButton("Game records");
         arimaaTimerBase = new JLabel("Base time in sec");
         arimaaTimerBaseText = new JTextField();
+        arimaaTimerBaseText.setName(Constants.nameTimerBaseText);
         arimaaTimerBaseText.setHorizontalAlignment(JTextField.CENTER);
         arimaaTimerAddition = new JLabel("Addition in sec");
         arimaaTimerAdditionText = new JTextField();
+        arimaaTimerAdditionText.setName(Constants.nameTimeAdditionalText);
+
         ButtonActionListener startAIGameListener = new StartGameButtonListener(publisher,arimaaTimerBaseText, arimaaTimerAdditionText, true);
         ButtonActionListener startHotsitGameListener = new StartGameButtonListener(publisher,arimaaTimerBaseText, arimaaTimerAdditionText, false);
         ButtonActionListener gameRecordsButtonListener = new GameRecordsButtonListener(publisher);

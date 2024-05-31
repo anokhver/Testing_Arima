@@ -7,6 +7,7 @@ import cz.cvut.fel.pjv.Models.StartGameInfo;
 import cz.cvut.fel.pjv.utils.IImageHandler;
 
 import javax.swing.*;
+import java.util.Optional;
 
 /**
  * MenuManager is responsible for all user interactions with menu. Creates other classes on delegates
@@ -87,5 +88,10 @@ public class MenuManager implements ISubscriber
     public GameCreator getGameCreator()
     {
         return gameCreator;
+    }
+
+    public String getFileNameIfPlayingRecording()
+    {
+        return Optional.ofNullable(recordingsMenuManager).map(RecordingsMenuManager::getFileThatWillBePlayed).orElse(null);
     }
 }

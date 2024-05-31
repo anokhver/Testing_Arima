@@ -24,6 +24,8 @@ public class ReplayManager implements ISubscriber
     private MoveHandler moveHandler;
     private IImageHandler imageHandler;
 
+    private String filename;
+
     public ReplayManager(IPublisher publisher, IImageHandler imageHandler)
     {
         this.publisher = publisher;
@@ -32,6 +34,7 @@ public class ReplayManager implements ISubscriber
 
     public void playRecord(String filename)
     {
+        this.filename = filename;
         replayer = new GameReplayer(filename, imageHandler);
         try {
             board = replayer.getStartingPosition(publisher);
@@ -76,5 +79,9 @@ public class ReplayManager implements ISubscriber
             case DisableNextMoveButtonRecord -> frame.setNextMoveButtonDisable((Boolean) data);
             case ReturnToRecords -> frame.dispose();
         }
+    }
+
+    public String getFilename() {
+        return filename;
     }
 }
