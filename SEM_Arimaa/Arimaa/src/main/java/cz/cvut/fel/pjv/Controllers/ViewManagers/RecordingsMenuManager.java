@@ -12,6 +12,7 @@ import javax.swing.*;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 public class RecordingsMenuManager implements ISubscriber
@@ -90,4 +91,9 @@ public class RecordingsMenuManager implements ISubscriber
         }
         return replayDatesInMillis;
     }
+
+    public String getFileThatWillBePlayed() {
+        return Optional.ofNullable(replayManager).map(ReplayManager::getFilename).orElse(null);
+    }
+
 }

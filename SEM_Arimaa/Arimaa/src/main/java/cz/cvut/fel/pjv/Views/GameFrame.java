@@ -19,18 +19,19 @@ import java.awt.event.MouseMotionListener;
  */
 public class GameFrame extends JFrame
 {
-    private final int defaultSizeX= Constants.SQUARE_SIZE*(Constants.BOARD_SIZE+2), defaultSizeY = Constants.SQUARE_SIZE*(Constants.BOARD_SIZE+2);
+    private final int defaultSizeX = Constants.SQUARE_SIZE * (Constants.BOARD_SIZE + 2), defaultSizeY = Constants.SQUARE_SIZE * (Constants.BOARD_SIZE + 2);
     private BoardPanel boardPanel;
     private JTextArea notificationsBox;
     private JPanel buttonsPanel;
     private JPanel gameInfoPanel;
-    private JButton endMoveButton, startGameButton,backToMenuButton;
+    private JButton endMoveButton, startGameButton, backToMenuButton;
     private JLabel timeGold, timeSilver, movesLeft;
+
     public GameFrame(BoardModel board, IPublisher publisher)
     {
         setTitle("Arimaa");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(defaultSizeX,defaultSizeY);
+        setSize(defaultSizeX, defaultSizeY);
         GridBagLayout mainLayout = new GridBagLayout();
         setLayout(mainLayout);
 
@@ -50,7 +51,7 @@ public class GameFrame extends JFrame
     {
         GridBagConstraints boardConstraints = new GridBagConstraints();
         boardPanel = new BoardPanel(board);
-        boardPanel.setPreferredSize(new Dimension(Constants.BOARD_SIZE*Constants.SQUARE_SIZE, Constants.BOARD_SIZE*Constants.SQUARE_SIZE));
+        boardPanel.setPreferredSize(new Dimension(Constants.BOARD_SIZE * Constants.SQUARE_SIZE, Constants.BOARD_SIZE * Constants.SQUARE_SIZE));
         boardConstraints.gridx = 0;
         boardConstraints.gridy = 0;
         boardConstraints.gridheight = 1;
@@ -58,13 +59,14 @@ public class GameFrame extends JFrame
         boardConstraints.fill = GridBagConstraints.BOTH;
         boardConstraints.weightx = 0.0;
         boardConstraints.weighty = 0.0;
-        add(boardPanel,boardConstraints);
+        add(boardPanel, boardConstraints);
     }
 
     private void createNotificationsPanel()
     {
         GridBagConstraints notificationConstraints = new GridBagConstraints();
         notificationsBox = new JTextArea();
+        notificationsBox.setName(Constants.nameNotificationBox);
         notificationsBox.setBorder(BorderFactory.createLineBorder(Color.GRAY));
         notificationsBox.setRows(5);
         notificationsBox.setColumns(20);
@@ -83,7 +85,7 @@ public class GameFrame extends JFrame
 
     private void createButtonsPanel(IPublisher publisher)
     {
-        buttonsPanel = new JPanel(new GridLayout(3,1));
+        buttonsPanel = new JPanel(new GridLayout(3, 1));
         GridBagConstraints buttonPanelConstraints = new GridBagConstraints();
         buttonPanelConstraints.gridx = 1;
         buttonPanelConstraints.gridy = 0;
@@ -109,7 +111,10 @@ public class GameFrame extends JFrame
 
     private void createGameInfoPanel()
     {
-        gameInfoPanel = new JPanel(new GridLayout(3,1));
+        gameInfoPanel = new JPanel(new GridLayout(3, 1));
+
+        gameInfoPanel.setName(Constants.nameInfoPanel);
+
         GridBagConstraints timersPanelConstraints = new GridBagConstraints();
         timersPanelConstraints.gridx = 1;
         timersPanelConstraints.gridy = 1;
@@ -121,8 +126,8 @@ public class GameFrame extends JFrame
         add(gameInfoPanel, timersPanelConstraints);
 
         movesLeft = new JLabel("Moves left: 4");
-        timeGold=new JLabel();
-        timeSilver=new JLabel();
+        timeGold = new JLabel();
+        timeSilver = new JLabel();
         gameInfoPanel.add(timeSilver);
         gameInfoPanel.add(timeGold);
         gameInfoPanel.add(movesLeft);
@@ -160,32 +165,47 @@ public class GameFrame extends JFrame
 
     public void postMessage(String message)
     {
-        notificationsBox.append(message);
+        SwingUtilities.invokeLater(() -> {
+            notificationsBox.append(message);
+        });
     }
 
     public void setTime(cz.cvut.fel.pjv.Models.Color color, Time time)
     {
-        if (color== cz.cvut.fel.pjv.Models.Color.Gold)
-            timeGold.setText("Golden player time: " + time.toString());
-        else
-            timeSilver.setText("Silver player time: " + time.toString());
+        SwingUtilities.invokeLater(new Runnable()
+        {
+            public void run()
+            {
+                if (color == cz.cvut.fel.pjv.Models.Color.Gold)
+                    timeGold.setText("Golden player time: " + time.toString());
+                else
+                    timeSilver.setText("Silver player time: " + time.toString());
+            }
+        });
     }
 
     public void setMovesLeft(int value)
     {
-        if (value==0)
-            value=4;
+        if (value == 0)
+            value = 4;
         movesLeft.setText("Moves left: " + value);
     }
 
     public void onEndGame()
     {
-        endMoveButton.setEnabled(false);
+        SwingUtilities.invokeLater(() -> {
+            // Assuming endGameButton is the button you're trying to disable
+            endMoveButton.setEnabled(false);
+        });
     }
 
     public void setEndMoveButtonEnabled(boolean value)
     {
         endMoveButton.setEnabled(value);
     }
-    public void setStartGameButtonEnabled(boolean value) { startGameButton.setEnabled(value);}
+
+    public void setStartGameButtonEnabled(boolean value)
+    {
+        startGameButton.setEnabled(value);
+    }
 }
